@@ -282,7 +282,6 @@ footer{text-align:center;font-size:13px;opacity:.6;margin-top:40px}
       <div class="actions">
         <button class="btn" id="dlBtn">⬇️ 下載圖卡</button>
         <button class="btn alt" id="toFbBtn">💌 寫回饋給導師</button>
-        <button class="btn ghost" id="againBtn">↩︎ 再轉一次</button>
       </div>
     </div>
   </section>
@@ -625,7 +624,6 @@ $('#dlBtn').onclick = () => {
   currentCanvas.toBlob(b => { const a=document.createElement('a'); a.href=URL.createObjectURL(b);
     a.download=`導生卡_${pick(current,['姓名'])}.png`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
 };
-$('#againBtn').onclick = resetCard;
 $('#toFbBtn').onclick = () => showTab('feedback');
 
 /* ---------- card studio：學生自訂稱號 ---------- */
