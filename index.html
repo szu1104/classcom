@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>導生星球｜導生平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2B2540; --cream:#FFF6E9; --paper:#FFFDF8;
+  --tomato:#FF6B5B; --sun:#FFC93C; --mint:#4FD1A5; --sky:#5BA8FF; --lilac:#B69CFF; --pink:#FF9EC7;
+  --r:22px; --bw:3px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Noto Sans TC",system-ui,sans-serif; color:var(--ink); background:var(--cream);
+  background-image:radial-gradient(var(--ink) 1px, transparent 1.4px); background-size:26px 26px;
+  background-position:0 0; min-height:100vh; overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,246,233,.9),rgba(255,246,233,.82));z-index:-1}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+
+/* ---------- header ---------- */
+header{text-align:center;position:relative;padding:18px 0 8px}
+.logo{
+  display:inline-flex;align-items:center;gap:10px;background:var(--sun);border:var(--bw) solid var(--ink);
+  border-radius:999px;padding:10px 26px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg);
+  font-weight:900;font-size:clamp(28px,7vw,44px);letter-spacing:2px;
+}
+.logo .planet{display:inline-block;animation:spin 6s linear infinite}
+.sub{margin:18px 0 0;font-weight:500;font-size:16px;opacity:.8}
+.sticker{position:absolute;font-size:34px;animation:bob 3.2s ease-in-out infinite;user-select:none}
+.s1{left:2%;top:6px}.s2{right:4%;top:0;animation-delay:.6s}.s3{left:10%;top:96px;font-size:26px;animation-delay:1.2s}.s4{right:12%;top:100px;font-size:26px;animation-delay:1.8s}
+@media (max-width:560px){.s3,.s4{display:none}.s1{top:-6px}.s2{top:-10px}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.demo{margin:18px auto 0;max-width:560px;background:var(--pink);border:var(--bw) solid var(--ink);border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;box-shadow:4px 4px 0 var(--ink)}
+.demo code{background:rgba(255,255,255,.6);padding:1px 6px;border-radius:6px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:14px;justify-content:center;margin:30px 0 22px;flex-wrap:wrap}
+.tab{
+  font:inherit;font-weight:700;font-size:17px;cursor:pointer;color:var(--ink);background:var(--paper);
+  border:var(--bw) solid var(--ink);border-radius:16px;padding:12px 22px;box-shadow:4px 4px 0 var(--ink);transition:.15s;
+}
+.tab:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.tab[aria-selected="true"]{background:var(--mint);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- panels ---------- */
+.panel{background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink);padding:26px 22px;position:relative}
+.panel[hidden]{display:none}
+.panel h2{margin:0 0 6px;font-size:24px;font-weight:900}
+.panel .hint{margin:0 0 20px;opacity:.75;font-size:15px}
+.tag{position:absolute;top:-16px;right:22px;background:var(--tomato);color:#fff;border:var(--bw) solid var(--ink);border-radius:10px;padding:2px 12px;font-family:Fredoka,sans-serif;font-weight:700;transform:rotate(4deg)}
+
+label.f{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+input[type=text],textarea{
+  width:100%;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:var(--bw) solid var(--ink);
+  border-radius:14px;padding:12px 14px;outline:none;transition:.15s;
+}
+input[type=text]:focus,textarea:focus{box-shadow:4px 4px 0 var(--sky)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+
+.btn{
+  font:inherit;font-weight:900;font-size:19px;letter-spacing:1px;cursor:pointer;color:var(--ink);
+  background:var(--sun);border:var(--bw) solid var(--ink);border-radius:16px;padding:14px 26px;
+  box-shadow:5px 5px 0 var(--ink);transition:transform .12s, box-shadow .12s;
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.alt{background:var(--sky);color:#fff}
+.btn.ghost{background:#fff;font-size:16px;padding:10px 18px}
+.center{text-align:center}
+.mt{margin-top:22px}
+.err{color:#d6331f;font-weight:700;min-height:1.4em;margin-top:12px;text-align:center}
+
+/* ---------- gacha machine ---------- */
+.machine{width:220px;margin:6px auto 0;position:relative}
+.globe{
+  width:200px;height:200px;margin:0 auto;border-radius:50%;border:var(--bw) solid var(--ink);
+  background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.35) 15%),#d9f3ff;
+  position:relative;overflow:hidden;box-shadow:inset -10px -12px 0 rgba(0,0,0,.06);
+}
+.ball{position:absolute;width:48px;height:48px;border-radius:50%;border:var(--bw) solid var(--ink);overflow:hidden}
+.ball::after{content:"";position:absolute;left:0;right:0;top:50%;bottom:0;background:#fff;border-top:var(--bw) solid var(--ink)}
+.base{width:220px;height:92px;margin:-10px auto 0;background:var(--tomato);border:var(--bw) solid var(--ink);border-radius:18px 18px 26px 26px;position:relative;box-shadow:5px 5px 0 var(--ink)}
+.knob{position:absolute;left:24px;top:22px;width:46px;height:46px;border-radius:50%;background:var(--sun);border:var(--bw) solid var(--ink);transition:transform .9s}
+.knob::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:8px;margin-left:-4px;background:var(--ink);border-radius:4px}
+.slot{position:absolute;right:26px;top:24px;width:70px;height:42px;background:var(--ink);border-radius:10px}
+.machine.go .globe{animation:shake .25s linear 4}
+.machine.go .knob{transform:rotate(540deg)}
+.machine.go .ball{animation:jumble .5s ease-in-out 2}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes jumble{50%{transform:translate(var(--dx),var(--dy)) rotate(90deg)}}
+
+/* ---------- card reveal ---------- */
+.stage{display:none;margin-top:10px}
+.stage.show{display:block}
+.flip{width:min(360px,86vw);aspect-ratio:3/4;margin:0 auto;perspective:1400px}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform 1s cubic-bezier(.2,.8,.2,1.2);transform-style:preserve-3d;animation:pop .5s ease-out}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;overflow:hidden;border:var(--bw) solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.face.front{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#fff;
+  background:repeating-linear-gradient(45deg,var(--lilac) 0 22px,#a387ff 22px 44px);
+  font-family:Fredoka,sans-serif;font-weight:700;
+}
+.face.front .q{font-size:110px;line-height:1;text-shadow:5px 5px 0 var(--ink)}
+.face.front .t{font-size:20px;background:var(--ink);padding:4px 14px;border-radius:10px}
+.face.back{transform:rotateY(180deg);background:#fff}
+.face.back img{width:100%;height:100%;display:block}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.save-hint{text-align:center;font-size:13px;opacity:.65;margin-top:10px}
+
+/* ---------- feedback ---------- */
+.moods{display:flex;gap:10px;flex-wrap:wrap}
+.moods input,.chips input{position:absolute;opacity:0;pointer-events:none}
+.mood{
+  cursor:pointer;width:62px;height:62px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;font-size:28px;transition:.15s;
+}
+.mood small{font-size:11px;font-weight:700;margin-top:-2px}
+.moods input:checked + .mood{background:var(--sun);transform:translateY(-4px) rotate(-4deg);box-shadow:4px 4px 0 var(--ink)}
+.mood:hover{transform:translateY(-2px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{cursor:pointer;background:#fff;border:var(--bw) solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;transition:.15s}
+.chips input:checked + .chip{background:var(--mint)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--tomato)}
+.care{font-size:13px;opacity:.7;margin-top:16px;line-height:1.6;border-top:2px dashed rgba(43,37,64,.25);padding-top:12px}
+.thanks{display:none;text-align:center;padding:24px 0}
+.thanks.show{display:block;animation:pop .5s ease-out}
+.thanks .big{font-size:80px}
+.thanks h3{font-size:24px;margin:8px 0}
+iframe.gform{width:100%;height:900px;border:var(--bw) solid var(--ink);border-radius:14px;background:#fff}
+
+.studio{margin-top:26px;border:var(--bw) dashed var(--ink);border-radius:18px;padding:14px 16px;background:#FFFBEF}
+.studio summary{cursor:pointer;font-weight:900;font-size:17px;list-style:none}
+.studio summary::-webkit-details-marker{display:none}
+.studio summary::after{content:" ▾"}
+.studio[open] summary::after{content:" ▴"}
+.studio small{font-weight:400;opacity:.6}
+.title-row{display:flex;gap:10px}
+.dice{flex:none;width:56px;font-size:28px;cursor:pointer;background:var(--sun);border:var(--bw) solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);transition:.15s}
+.dice:active{transform:translate(2px,2px) rotate(90deg);box-shadow:1px 1px 0 var(--ink)}
+.dice.roll{animation:roll .5s ease-out}
+@keyframes roll{to{transform:rotate(720deg)}}
+.mt-s{margin-top:10px}
+.chip.idea{font-weight:500;font-size:14px}
+.letter{max-width:560px;margin:22px auto 0}
+.envelope{width:100%;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+  background:var(--pink);border:var(--bw) solid var(--ink);border-radius:18px;padding:12px 18px;box-shadow:5px 5px 0 var(--ink);animation:wiggle 2.4s ease-in-out infinite}
+.envelope[hidden]{display:none}
+.envelope small{opacity:.75}
+.env-icon{font-size:36px}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-2deg)}90%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
+.note{position:relative;background:#FFFDF2;border:var(--bw) solid var(--ink);border-radius:6px 18px 18px 18px;box-shadow:6px 6px 0 var(--ink);
+  padding:18px 22px;background-image:repeating-linear-gradient(#FFFDF2 0 33px,#E8E1F5 33px 34px);animation:pop .4s ease-out}
+.note::before{content:"";position:absolute;top:-14px;left:50%;width:90px;height:26px;margin-left:-45px;background:rgba(255,201,60,.75);transform:rotate(-3deg);border-radius:3px}
+.note-head{font-weight:900;font-size:17px;margin-bottom:6px}
+.note p{margin:0;font-size:16.5px;line-height:34px;white-space:pre-wrap}
+.note-foot{text-align:right;opacity:.7;margin:6px 0 10px}
+.login{max-width:440px;margin:30px auto 0}
+.rocket{font-size:64px;text-align:center;animation:bob 2.6s ease-in-out infinite}
+.hello{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px auto 0;max-width:560px;
+  background:#fff;border:var(--bw) solid var(--ink);border-radius:999px;padding:8px 10px 8px 12px;box-shadow:4px 4px 0 var(--ink);font-size:17px}
+.hello-av{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--sun);border:var(--bw) solid var(--ink);border-radius:50%}
+.btn.small{font-size:14px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink)}
+.who{margin:0 0 4px;font-size:15px;background:#F3EEFF;border-radius:12px;padding:8px 12px;display:inline-block}
+footer{text-align:center;font-size:13px;opacity:.6;margin-top:40px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <span class="sticker s1">⭐</span><span class="sticker s2">🌈</span>
+    <span class="sticker s3">✨</span><span class="sticker s4">🍀</span>
+    <div class="logo"><span class="planet">🪐</span><span id="brand">導生星球</span></div>
+    <p class="sub" id="subtitle">輸入學號與姓名，抽出你專屬的導生卡！</p>
+    <div class="demo" id="demoBar" hidden>🧪 示範模式：尚未連接 Google 試算表。可用學號 <code>C111000001</code>、姓名 <code>王小明</code> 試玩。</div>
+  </header>
+
+  <!-- ===== 登入 ===== -->
+  <section class="panel login" id="panel-login">
+    <span class="tag" style="background:var(--mint);color:var(--ink)">LOGIN</span>
+    <div class="rocket">🚀</div>
+    <h2 class="center">登入導生星球</h2>
+    <p class="hint center">用學號＋姓名登入，就能抽卡、寫悄悄話給導師。</p>
+    <form id="loginForm" autocomplete="off">
+      <label class="f" for="sid">學號</label>
+      <input type="text" id="sid" placeholder="例如 C115157101" required autocapitalize="characters">
+      <label class="f" for="sname">姓名</label>
+      <input type="text" id="sname" placeholder="你的名字" required>
+      <div class="center mt"><button class="btn" id="loginBtn" type="submit">🪐 登入</button></div>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+  <div class="hello">
+    <span class="hello-av" id="helloAv">🦊</span>
+    <span>嗨，<b id="helloName"></b>！歡迎回到星球</span>
+    <button class="btn ghost small" id="logoutBtn">登出</button>
+  </div>
+
+  <!-- 導師小紙條：只在登入後顯示，不會畫到可分享的圖卡上 -->
+  <div class="letter" id="letter" hidden>
+    <button class="envelope" id="envelope" type="button" aria-expanded="false">
+      <span class="env-icon">💌</span>
+      <span><b>你有一張導師的小紙條</b><br><small>點我打開</small></span>
+    </button>
+    <div class="note" id="note" hidden>
+      <div class="note-head">📬 導師的小紙條</div>
+      <p id="noteText"></p>
+      <div class="note-foot">— <span id="noteSign"></span></div>
+      <button class="btn ghost small" id="replyBtn" type="button">✏️ 回覆老師</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="card">🎴 抽我的導生卡</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="feedback">💌 給導師的悄悄話</button>
+  </nav>
+
+  <!-- ===== 抽卡 ===== -->
+  <section class="panel" id="panel-card">
+    <span class="tag">GACHA!</span>
+    <div id="lookupBox">
+      <h2>今天的你，是哪一張卡？</h2>
+      <p class="hint">轉一下扭蛋機，看看導師為你準備了什麼。</p>
+      <div class="machine" id="machine">
+        <div class="globe" id="globe"></div>
+        <div class="base"><div class="knob"></div><div class="slot"></div></div>
+      </div>
+      <div class="center mt"><button class="btn" id="drawBtn" type="button">🎰 轉扭蛋！</button></div>
+    </div>
+
+    <details class="studio" id="studio">
+      <summary>🎨 打造我的卡片：幫自己取個稱號</summary>
+      <label class="f" for="myTitle">我的稱號 <small>（最多 12 字）</small></label>
+      <div class="title-row">
+        <input type="text" id="myTitle" maxlength="12" placeholder="例如：深夜靈感製造機">
+        <button class="dice" id="diceBtn" type="button" title="隨機產生">🎲</button>
+      </div>
+      <div class="chips mt-s" id="titleIdeas"></div>
+      <div class="center mt"><button class="btn alt" id="saveProfileBtn" type="button">💾 儲存並更新卡片</button></div>
+      <div class="err" id="profileErr"></div>
+    </details>
+
+    <div class="stage" id="stage">
+      <div class="flip" id="flip">
+        <div class="flip-inner">
+          <div class="face front"><div class="q">?</div><div class="t">點我翻開</div></div>
+          <div class="face back"><img id="cardImg" alt="我的導生卡"></div>
+        </div>
+      </div>
+      <p class="save-hint">手機可長按圖卡儲存，或按下方按鈕下載 📲</p>
+      <div class="actions">
+        <button class="btn" id="dlBtn">⬇️ 下載圖卡</button>
+        <button class="btn alt" id="toFbBtn">💌 寫回饋給導師</button>
+        <button class="btn ghost" id="againBtn">↩︎ 再轉一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 回饋 ===== -->
+  <section class="panel" id="panel-feedback" hidden>
+    <span class="tag" style="background:var(--sky)">MAIL</span>
+    <div id="fbBox">
+      <h2>給導師的悄悄話 💌</h2>
+      <p class="hint">只有導師看得到。想說什麼都可以，一句話也很好！</p>
+      <div id="fbNative">
+        <form id="fbForm" autocomplete="off">
+          <p class="who">✉️ 寄件人：<b id="fbWho"></b></p>
+
+          <label class="f">最近的心情是？</label>
+          <div class="moods" id="moods"></div>
+
+          <label class="f" for="fbMsg">想對導師說的話</label>
+          <textarea id="fbMsg" maxlength="1500" placeholder="課業、生活、未來方向、對導生活動的想法……都歡迎"></textarea>
+
+          <label class="f">最近有沒有想找人聊聊的事？（可複選）</label>
+          <div class="chips" id="helpChips"></div>
+
+          <label class="toggle"><input type="checkbox" id="fbMeet"> 我想跟導師約時間聊聊 ☕</label>
+
+          <div class="center mt"><button class="btn alt" id="fbBtn" type="submit">🚀 送出</button></div>
+          <div class="err" id="fbErr"></div>
+          <p class="care">導師不會即時看到這裡的留言。如果遇到緊急狀況或需要立刻有人陪你，請直接聯絡導師、系辦，或學校的諮商輔導中心。</p>
+        </form>
+      </div>
+      <div id="fbEmbed" hidden></div>
+    </div>
+    <div class="thanks" id="thanks">
+      <div class="big">📮</div>
+      <h3>收到了！謝謝你願意分享</h3>
+      <p>導師會找時間好好讀完 ✨</p>
+      <button class="btn ghost mt" id="fbAgain">再寫一則</button>
+    </div>
+  </section>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* =========================================================
+ *  設定區：只需要改這裡
+ * ========================================================= */
+const CONFIG = {
+  // Apps Script「網頁應用程式」網址（https://script.google.com/macros/s/.../exec）
+  // 留空 = 示範模式
+  scriptUrl: '',
+
+  // 若想改用 Google 表單收回饋，貼上表單的「嵌入網址」（…/viewform?embedded=true）
+  // 留空 = 使用本頁內建回饋表單（寫入同一份試算表）
+  feedbackFormUrl: '',
+
+  platformName: '導生星球',
+  teacherName: '林思吟 老師',
+  className: '四企一甲',
+  school: 'NKUST',
+  semester: '115-1',
+  maskStudentId: true,   // 圖卡上的學號是否遮蔽中間幾碼（方便學生分享到社群）
+};
+
+/* 示範資料（連上試算表後不會用到） */
+const DEMO_STUDENTS = [
+  { '學號':'C111000001','姓名':'王小明','系級':'企管三甲','稱號':'深夜靈感製造機',
+    '導師的話':'你在小組報告裡總是默默把大家的想法串起來，這種整合力很珍貴。這學期試著多說出自己的觀點，你的聲音值得被聽見！',
+    '關鍵字':'可靠,好奇心,行動派','幸運物':'一杯熱可可','主題色':'',
+    '導師小紙條':'小明，這學期有兩次睡過頭 😆 早上多設一個鬧鐘吧！其他時候出席都很棒，有事隨時來找我。' },
+  { '學號':'C111000002','姓名':'陳小美','系級':'企管三甲','稱號':'微笑能量站',
+    '導師的話':'謝謝你常常主動關心同學。記得也要把一些溫柔留給自己，累了就休息，導師一直都在。',
+    '關鍵字':'溫暖,細心,有勇氣','幸運物':'藍色便利貼','主題色':'#5BA8FF' },
+];
+
+/* ========================================================= */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const DEMO = !CONFIG.scriptUrl;
+
+document.title = `${CONFIG.platformName}｜導生平台`;
+$('#brand').textContent = CONFIG.platformName;
+$('#foot').textContent = `${CONFIG.school} ${CONFIG.className} ・ ${CONFIG.teacherName}的導生平台 ・ ${CONFIG.semester}`;
+$('#demoBar').hidden = !DEMO;
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
+  $('#panel-card').hidden = name !== 'card';
+  $('#panel-feedback').hidden = name !== 'feedback';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
+
+/* ---------- API ---------- */
+const normId = v => String(v||'').trim().toUpperCase().replace(/\s+/g,'');
+const normName = v => String(v||'').trim().replace(/\s+/g,'');
+
+async function api(payload){
+  if (DEMO){
+    await sleep(500);
+    if (payload.action === 'lookup'){
+      const s = DEMO_STUDENTS.find(x => normId(x['學號'])===normId(payload.id) && normName(x['姓名'])===normName(payload.name));
+      return s ? {ok:true, student:s} : {ok:false, error:'查無資料，請確認學號與姓名是否正確 🙏'};
+    }
+    if (payload.action === 'profile'){
+      const s = DEMO_STUDENTS.find(x => normId(x['學號'])===normId(payload.id) && normName(x['姓名'])===normName(payload.name));
+      if (!s) return {ok:false, error:'查無此學生'};
+      if (payload.title) s['自訂稱號'] = payload.title.slice(0,12);
+      return {ok:true, student:{...s}};
+    }
+    if (payload.action === 'titles') return {ok:true, adj:[], noun:[], titles:[]};
+    console.log('[示範模式] 回饋內容：', payload);
+    return {ok:true};
+  }
+  // 以 text/plain 送出，避免 CORS 預檢
+  const r = await fetch(CONFIG.scriptUrl, { method:'POST', body: JSON.stringify(payload) });
+  return r.json();
+}
+
+/* ---------- gacha machine balls ---------- */
+const BALL_COLORS = ['#FF6B5B','#FFC93C','#4FD1A5','#5BA8FF','#B69CFF','#FF9EC7'];
+(function fillGlobe(){
+  const g = $('#globe');
+  const spots = [[20,110],[70,128],[122,112],[40,64],[96,70],[140,52],[60,18],[112,20],[150,140],[8,30]];
+  spots.forEach(([x,y],i) => {
+    const b = document.createElement('div');
+    b.className = 'ball';
+    b.style.cssText = `left:${x}px;top:${y}px;background:${BALL_COLORS[i%6]};--dx:${(i%3-1)*18}px;--dy:${-20-(i%4)*8}px`;
+    g.appendChild(b);
+  });
+})();
+
+/* ---------- helpers ---------- */
+function hash(str){ let h = 2166136261; for (const c of str){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h>>>0; }
+function rng(seed){ return () => { seed = (seed + 0x6D2B79F5)|0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function pick(s, keys, fallback=''){ for (const k of keys){ if (s[k] != null && String(s[k]).trim() !== '') return String(s[k]).trim(); } return fallback; }
+function maskId(id){ if (!CONFIG.maskStudentId || id.length < 6) return id; return id.slice(0,3) + '•'.repeat(id.length-5) + id.slice(-2); }
+
+const THEMES = [
+  ['#FFC93C','#FF6B5B'], ['#4FD1A5','#5BA8FF'], ['#B69CFF','#FF9EC7'],
+  ['#5BA8FF','#B69CFF'], ['#FF9EC7','#FFC93C'], ['#4FD1A5','#FFC93C'],
+];
+const AVATARS = ['🦊','🐼','🐳','🦉','🐢','🦄','🐙','🐨','🦁','🐧','🐝','🦦','🐬','🐿️','🦔','🐸'];
+// 以下三組是「備用」詞庫；連上試算表後會改用「稱號詞庫」工作表的內容
+let TITLES = ['閃閃發光的潛力股','行走的好奇心','團隊的定心丸','溫柔又堅定的人','點子噴泉','穩穩前進的冒險家'];
+const LUCKY = ['一杯手搖飲','窗邊的座位','藍色原子筆','早起的十分鐘','一首喜歡的歌','校園裡的貓'];
+
+function lighten(hex, amt){
+  const n = parseInt(hex.replace('#',''),16); let r=n>>16, g=n>>8&255, b=n&255;
+  r = Math.round(r+(255-r)*amt); g = Math.round(g+(255-g)*amt); b = Math.round(b+(255-b)*amt);
+  return `rgb(${r},${g},${b})`;
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function star(ctx,cx,cy,R,r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=Math.PI/5*i-Math.PI/2, d=i%2?r:R; ctx.lineTo(cx+Math.cos(a)*d, cy+Math.sin(a)*d);} ctx.closePath(); }
+function wrapText(ctx, text, maxW){
+  const tokens = text.match(/[⺀-鿿　-〿＀-￯]|[^\s⺀-鿿　-〿＀-￯]+|\s+/g) || [];
+  const lines = []; let line = '';
+  for (const t of tokens){
+    if (t === '\n'){ lines.push(line); line=''; continue; }
+    const test = line + t;
+    if (ctx.measureText(test).width > maxW && line){ lines.push(line.trimEnd()); line = t.trimStart(); }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* ---------- card drawing ---------- */
+const INK = '#2B2540';
+async function drawCard(s){
+  await titlesReady;
+  await Promise.all([
+    document.fonts.load('900 60px "Noto Sans TC"'), document.fonts.load('500 30px "Noto Sans TC"'),
+    document.fonts.load('700 30px Fredoka'),
+  ]).catch(()=>{});
+
+  const id = pick(s,['學號','id']), name = pick(s,['姓名','name']);
+  const seed = hash(id + name), R = rng(seed);
+  const custom = pick(s,['主題色','color']);
+  const theme = /^#[0-9a-f]{6}$/i.test(custom) ? [custom, THEMES[seed%THEMES.length][1]] : THEMES[seed%THEMES.length];
+  const avatar = pick(s,['頭像','emoji'], AVATARS[seed % AVATARS.length]);
+  const title = pick(s,['自訂稱號','稱號','title'], TITLES[seed % TITLES.length]);
+  const cls = pick(s,['系級','班級','class']);
+  const msg = pick(s,['導師的話','message'], '很高興成為你的導師！有任何事都歡迎來找我聊聊。');
+  const kws = pick(s,['關鍵字','keywords']).split(/[,，、\/]/).map(x=>x.trim()).filter(Boolean).slice(0,4);
+  const lucky = pick(s,['幸運物','lucky'], LUCKY[seed % LUCKY.length]);
+  const no = String(seed % 10000).padStart(4,'0');
+
+  const W=1080, H=1440, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d'); const F='"Noto Sans TC",sans-serif';
+
+  // background
+  const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,theme[0]); g.addColorStop(1,theme[1]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.22; ctx.fillStyle='#fff';
+  for(let i=0;i<7;i++){ ctx.beginPath(); ctx.arc(R()*W, R()*H, 60+R()*160, 0, Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha=1;
+  for(let i=0;i<14;i++){ const x=R()*W,y=R()*H,sz=10+R()*18; star(ctx,x,y,sz,sz*.45); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fill(); }
+
+  // card body
+  const X=64,Y=64,CW=W-128,CH=H-128;
+  rr(ctx,X+16,Y+16,CW,CH,52); ctx.fillStyle=INK; ctx.fill();
+  rr(ctx,X,Y,CW,CH,52); ctx.fillStyle='#FFFDF8'; ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle=INK; ctx.stroke();
+
+  // top row
+  ctx.textBaseline='middle'; ctx.fillStyle=INK;
+  ctx.font=`700 34px Fredoka,${F}`; ctx.textAlign='left';
+  ctx.fillText(`${CONFIG.school} 導生卡`, X+52, Y+70);
+  rr(ctx,X+CW-210,Y+40,160,60,30); ctx.fillStyle='#FFC93C'; ctx.fill(); ctx.lineWidth=5; ctx.stroke();
+  ctx.fillStyle=INK; ctx.textAlign='center'; ctx.font='700 34px Fredoka'; ctx.fillText('★ SSR', X+CW-130, Y+71);
+
+  // avatar
+  const ax=W/2, ay=330;
+  ctx.beginPath(); ctx.arc(ax+8,ay+8,128,0,Math.PI*2); ctx.fillStyle=INK; ctx.fill();
+  ctx.beginPath(); ctx.arc(ax,ay,128,0,Math.PI*2); ctx.fillStyle=lighten(theme[0],.55); ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle=INK; ctx.stroke();
+  ctx.font=`140px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.fillText(avatar, ax, ay+8);
+
+  // title pill
+  ctx.font=`700 36px ${F}`; const tw=ctx.measureText(title).width+70;
+  rr(ctx,W/2-tw/2,500,tw,66,33); ctx.fillStyle=theme[1]; ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle=INK; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.fillText(title, W/2, 534);
+
+  // name + meta
+  ctx.fillStyle=INK; ctx.font=`900 ${name.length>4?96:118}px ${F}`; ctx.fillText(name, W/2, 650);
+  ctx.font=`500 32px ${F}`; ctx.globalAlpha=.65;
+  ctx.fillText([cls, maskId(id)].filter(Boolean).join('  ・  '), W/2, 735); ctx.globalAlpha=1;
+
+  // keyword chips
+  let top=800;
+  if (kws.length){
+    ctx.font=`700 30px ${F}`;
+    const ws=kws.map(k=>ctx.measureText('# '+k).width+44), gap=16, total=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);
+    let x=W/2-total/2;
+    kws.forEach((k,i)=>{ rr(ctx,x,top-30,ws[i],60,30); ctx.fillStyle=lighten(theme[i%2],.6); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=INK; ctx.stroke();
+      ctx.fillStyle=INK; ctx.fillText('# '+k, x+ws[i]/2, top+1); x+=ws[i]+gap; });
+    top+=70;
+  }
+
+  // message box
+  const bx=X+52, bw=CW-104, by=top, bh=1210-top;
+  rr(ctx,bx,by,bw,bh,30); ctx.fillStyle=lighten(theme[0],.82); ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle=INK; ctx.stroke();
+  ctx.textAlign='left'; ctx.fillStyle=INK; ctx.font=`700 30px ${F}`; ctx.fillText('💬 導師想對你說', bx+36, by+50);
+  ctx.font=`500 36px ${F}`;
+  const lh=56, maxLines=Math.floor((bh-110)/lh); let lines=wrapText(ctx,msg,bw-72);
+  if (lines.length>maxLines){ lines=lines.slice(0,maxLines); lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'; }
+  lines.forEach((l,i)=>ctx.fillText(l, bx+36, by+112+i*lh));
+
+  // bottom row
+  ctx.font=`700 30px ${F}`; ctx.fillText(`🍀 幸運物：${lucky}`, X+56, 1262);
+  ctx.textAlign='right'; ctx.font='700 32px Fredoka'; ctx.fillText(`No.${no}`, X+CW-56, 1262);
+  ctx.textAlign='center'; ctx.font=`500 26px ${F}`; ctx.globalAlpha=.6;
+  ctx.fillText(`— ${CONFIG.teacherName} ・ ${CONFIG.semester} 學期`, W/2, 1320); ctx.globalAlpha=1;
+
+  return c;
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const cv=$('#confetti'), ctx=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,
+    s:6+Math.random()*8,c:BALL_COLORS[Math.random()*6|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let f=0; (function tick(){ ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{ p.vy+=.45; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66); ctx.restore(); });
+    if(++f<150) requestAnimationFrame(tick); else ctx.clearRect(0,0,cv.width,cv.height); })();
+}
+
+/* ---------- login ---------- */
+let current = null, currentCanvas = null;
+const SKEY = 'daosheng_student';
+function enterApp(student){
+  current = student;
+  const id = pick(student,['學號']), name = pick(student,['姓名']);
+  $('#helloName').textContent = name;
+  $('#helloAv').textContent = pick(student,['頭像','emoji'], AVATARS[hash(id+name) % AVATARS.length]);
+  fillStudio(student);
+  const note = pick(student,['導師小紙條','小紙條']);
+  $('#letter').hidden = !note;
+  $('#noteText').textContent = note;
+  $('#noteSign').textContent = CONFIG.teacherName;
+  $('#note').hidden = true; $('#envelope').hidden = false;
+  $('#fbWho').textContent = `${name}（${id}）`;
+  $('#panel-login').hidden = true; $('#app').hidden = false;
+  $('#subtitle').textContent = '抽出你專屬的導生卡，或寫悄悄話給導師 ✨';
+  showTab('card');
+}
+function logout(){
+  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  current = null; currentCanvas = null;
+  resetCard(); $('#fbForm').reset();
+  $('#app').hidden = true; $('#panel-login').hidden = false;
+  $('#loginForm').reset(); $('#loginErr').textContent='';
+  $('#subtitle').textContent = '輸入學號與姓名，抽出你專屬的導生卡！';
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn=$('#loginBtn'), err=$('#loginErr'); err.textContent='';
+  btn.disabled=true; btn.textContent='🛸 降落中…';
+  try{
+    const res = await api({action:'lookup', id:$('#sid').value, name:$('#sname').value});
+    if(!res.ok) throw new Error(res.error || '登入失敗');
+    try{ sessionStorage.setItem(SKEY, JSON.stringify(res.student)); }catch(e){}
+    enterApp(res.student);
+  }catch(ex){ err.textContent = ex.message === 'Failed to fetch' ? '連線失敗，請稍後再試' : ex.message; }
+  finally{ btn.disabled=false; btn.textContent='🪐 登入'; }
+};
+$('#logoutBtn').onclick = logout;
+$('#envelope').onclick = () => { $('#envelope').hidden = true; $('#note').hidden = false; };
+$('#replyBtn').onclick = () => { showTab('feedback'); $('#fbMsg').focus(); };
+
+/* ---------- draw card ---------- */
+function resetCard(){ $('#stage').classList.remove('show'); $('#lookupBox').style.display=''; $('#flip').classList.remove('flipped'); }
+$('#drawBtn').onclick = async () => {
+  if(!current) return;
+  const btn=$('#drawBtn'); btn.disabled=true; btn.textContent='🎰 轉轉轉…';
+  const m=$('#machine'); m.classList.remove('go'); void m.offsetWidth; m.classList.add('go');
+  try{
+    const [cv] = await Promise.all([drawCard(current), sleep(1100)]);
+    currentCanvas = cv;
+    $('#cardImg').src = cv.toDataURL('image/png');
+    $('#lookupBox').style.display='none';
+    $('#stage').classList.add('show'); $('#flip').classList.remove('flipped');
+    setTimeout(()=>{ $('#flip').classList.add('flipped'); confetti(); }, 700);
+  } finally { btn.disabled=false; btn.textContent='🎰 轉扭蛋！'; m.classList.remove('go'); }
+};
+$('#flip').onclick = () => $('#flip').classList.toggle('flipped');
+$('#dlBtn').onclick = () => {
+  if(!currentCanvas) return;
+  currentCanvas.toBlob(b => { const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download=`導生卡_${pick(current,['姓名'])}.png`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+};
+$('#againBtn').onclick = resetCard;
+$('#toFbBtn').onclick = () => showTab('feedback');
+
+/* ---------- card studio：學生自訂稱號 ---------- */
+let T_ADJ = ['深夜','早起','無敵','溫柔','爆炸','閃亮','神秘','佛系','熱血','安靜的','停不下來的','偷偷努力的','超級','行走的','宇宙級'];
+let T_NOUN = ['靈感製造機','能量站','冒險家','小太陽','發電機','點子王','探險隊長','觀察家','計畫通','暖暖包','好奇寶寶','團隊黏著劑','追夢人','行動派','解謎高手'];
+const randTitle = () => T_ADJ[Math.random()*T_ADJ.length|0] + T_NOUN[Math.random()*T_NOUN.length|0];
+function renderIdeas(){
+  $('#titleIdeas').innerHTML = Array.from({length:4}, randTitle)
+    .map(t => `<button type="button" class="chip idea">${t}</button>`).join('');
+}
+$('#titleIdeas').onclick = e => { if (e.target.matches('.idea')) $('#myTitle').value = e.target.textContent; };
+$('#diceBtn').onclick = () => {
+  const d=$('#diceBtn'); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
+  $('#myTitle').value = randTitle(); renderIdeas();
+};
+function fillStudio(s){
+  $('#myTitle').value = pick(s,['自訂稱號','稱號']);
+  $('#profileErr').textContent = ''; renderIdeas();
+}
+$('#saveProfileBtn').onclick = async () => {
+  const err=$('#profileErr'), btn=$('#saveProfileBtn'); err.textContent='';
+  const title=$('#myTitle').value.trim();
+  if (!title){ err.textContent='先取個稱號吧，或按 🎲 讓骰子幫你決定 😊'; return; }
+  btn.disabled=true; btn.textContent='💾 儲存中…';
+  try{
+    const res = await api({action:'profile', id:pick(current,['學號']), name:pick(current,['姓名']), title});
+    if(!res.ok) throw new Error(res.error||'儲存失敗');
+    try{ sessionStorage.setItem(SKEY, JSON.stringify(res.student)); }catch(e){}
+    enterApp(res.student);
+    $('#studio').open = false;
+    resetCard(); $('#drawBtn').click();
+  }catch(ex){ err.textContent = ex.message==='Failed to fetch' ? '連線失敗，請稍後再試' : ex.message; }
+  finally{ btn.disabled=false; btn.textContent='💾 儲存並更新卡片'; }
+};
+
+/* ---------- feedback ---------- */
+const MOODS=[['😄','超讚'],['🙂','不錯'],['😐','普通'],['😟','有點煩'],['😢','很低落']];
+$('#moods').innerHTML = MOODS.map(([e,t],i)=>`<input type="radio" name="mood" id="m${i}" value="${e} ${t}"><label class="mood" for="m${i}">${e}<small>${t}</small></label>`).join('');
+const HELPS=['課業','實習／工作','生涯方向','人際關係','經濟','身心狀態','其他'];
+$('#helpChips').innerHTML = HELPS.map((h,i)=>`<input type="checkbox" id="h${i}" value="${h}"><label class="chip" for="h${i}">${h}</label>`).join('');
+
+if (CONFIG.feedbackFormUrl){
+  $('#fbNative').hidden = true; $('#fbEmbed').hidden = false;
+  $('#fbEmbed').innerHTML = `<iframe class="gform" src="${CONFIG.feedbackFormUrl}" loading="lazy">載入中…</iframe>`;
+}
+
+$('#fbForm').onsubmit = async e => {
+  e.preventDefault();
+  const err=$('#fbErr'), btn=$('#fbBtn'); err.textContent='';
+  const mood=(document.querySelector('input[name=mood]:checked')||{}).value||'';
+  const message=$('#fbMsg').value.trim();
+  const help=[...document.querySelectorAll('#helpChips input:checked')].map(x=>x.value).join('、');
+  if(!mood && !message && !help){ err.textContent='選個心情或寫句話再送出吧 😊'; return; }
+  btn.disabled=true; btn.textContent='🚀 傳送中…';
+  try{
+    if(!current) throw new Error('請先登入');
+    const res = await api({action:'feedback', id:pick(current,['學號']), name:pick(current,['姓名']), mood, message, help, meet:$('#fbMeet').checked});
+    if(!res.ok) throw new Error(res.error||'送出失敗');
+    $('#fbBox').style.display='none'; $('#thanks').classList.add('show'); confetti();
+    $('#fbForm').reset();
+  }catch(ex){ err.textContent = ex.message==='Failed to fetch' ? '連線失敗，請稍後再試' : ex.message; }
+  finally{ btn.disabled=false; btn.textContent='🚀 送出'; }
+};
+$('#fbAgain').onclick = () => { $('#thanks').classList.remove('show'); $('#fbBox').style.display=''; };
+
+/* ---------- 從試算表「稱號詞庫」載入詞語 ---------- */
+const titlesReady = (async () => {
+  try{
+    const res = await api({action:'titles'});
+    if (!res.ok) return;
+    if (res.adj && res.adj.length) T_ADJ = res.adj;
+    if (res.noun && res.noun.length) T_NOUN = res.noun;
+    if (res.titles && res.titles.length) TITLES = res.titles;
+    if (current) renderIdeas();
+  }catch(e){ /* 讀不到就用網頁內建的備用詞庫 */ }
+})();
+
+/* ---------- restore session (last, after everything is set up) ---------- */
+try{ const saved = JSON.parse(sessionStorage.getItem(SKEY) || 'null'); if (saved) enterApp(saved); }catch(e){}
+</script>
+</body>
+</html>
