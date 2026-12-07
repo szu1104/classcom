@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 請瀏覽器每次都檢查新版，避免更新後學生還看到舊頁面 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>導生星球｜導生平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,12 +146,16 @@ textarea{min-height:110px;resize:vertical}
 .thanks h3{font-size:24px;margin:8px 0}
 iframe.gform{width:100%;height:900px;border:var(--bw) solid var(--ink);border-radius:14px;background:#fff}
 
-.studio{margin-top:26px;border:var(--bw) dashed var(--ink);border-radius:18px;padding:14px 16px;background:#FFFBEF}
-.studio summary{cursor:pointer;font-weight:900;font-size:17px;list-style:none}
-.studio summary::-webkit-details-marker{display:none}
-.studio summary::after{content:" ▾"}
-.studio[open] summary::after{content:" ▴"}
+.studio{margin-top:6px;border:var(--bw) dashed #BA7517;border-radius:18px;padding:14px 16px;background:#FFF4DC}
 .studio small{font-weight:400;opacity:.6}
+.step-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px}
+.step-head.center{justify-content:center;margin-top:4px}
+.step{font-size:13px;font-weight:900;color:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
+.step.s1{background:#E8930C}.step.s2{background:#1D9E75}
+.skip{margin:10px 0 0;font-size:13.5px;opacity:.7}
+.arrow-down{text-align:center;font-size:26px;margin:8px 0 4px;animation:bob 2s ease-in-out infinite}
+.draw-title{margin:12px 0 0;font-size:15px}
+.draw-title b{background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
 .title-row{display:flex;gap:10px}
 .dice{flex:none;width:56px;font-size:28px;cursor:pointer;background:var(--sun);border:var(--bw) solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);transition:.15s}
 .dice:active{transform:translate(2px,2px) rotate(90deg);box-shadow:1px 1px 0 var(--ink)}
@@ -237,25 +245,31 @@ footer{text-align:center;font-size:13px;opacity:.6;margin-top:40px}
     <span class="tag">GACHA!</span>
     <div id="lookupBox">
       <h2>今天的你，是哪一張卡？</h2>
-      <p class="hint">轉一下扭蛋機，看看導師為你準備了什麼。</p>
+      <p class="hint">先幫自己取個稱號，再轉扭蛋，看看導師為你準備了什麼。</p>
+
+      <div class="studio" id="studio">
+        <div class="step-head"><span class="step s1">步驟 1</span><b>先幫自己取個稱號</b></div>
+        <div class="title-row">
+          <input type="text" id="myTitle" maxlength="12" placeholder="自己打，或按右邊的骰子 🎲">
+          <button class="dice" id="diceBtn" type="button" title="隨機產生">🎲</button>
+        </div>
+        <div class="chips mt-s" id="titleIdeas"></div>
+        <p class="skip">不想取也沒關係，可以直接轉扭蛋 😉</p>
+      </div>
+
+      <div class="arrow-down">⬇</div>
+
+      <div class="step-head center"><span class="step s2">步驟 2</span><b>轉扭蛋，抽出你的卡</b></div>
       <div class="machine" id="machine">
         <div class="globe" id="globe"></div>
         <div class="base"><div class="knob"></div><div class="slot"></div></div>
       </div>
-      <div class="center mt"><button class="btn" id="drawBtn" type="button">🎰 轉扭蛋！</button></div>
-    </div>
-
-    <details class="studio" id="studio">
-      <summary>🎨 打造我的卡片：幫自己取個稱號</summary>
-      <label class="f" for="myTitle">我的稱號 <small>（最多 12 字）</small></label>
-      <div class="title-row">
-        <input type="text" id="myTitle" maxlength="12" placeholder="例如：深夜靈感製造機">
-        <button class="dice" id="diceBtn" type="button" title="隨機產生">🎲</button>
+      <div class="center mt">
+        <button class="btn" id="drawBtn" type="button">🎰 轉扭蛋！</button>
+        <p class="draw-title">卡片稱號：<b id="nowTitle"></b></p>
       </div>
-      <div class="chips mt-s" id="titleIdeas"></div>
-      <div class="center mt"><button class="btn alt" id="saveProfileBtn" type="button">💾 儲存並更新卡片</button></div>
       <div class="err" id="profileErr"></div>
-    </details>
+    </div>
 
     <div class="stage" id="stage">
       <div class="flip" id="flip">
@@ -451,7 +465,7 @@ async function drawCard(s){
   const custom = pick(s,['主題色','color']);
   const theme = /^#[0-9a-f]{6}$/i.test(custom) ? [custom, THEMES[seed%THEMES.length][1]] : THEMES[seed%THEMES.length];
   const avatar = pick(s,['頭像','emoji'], AVATARS[seed % AVATARS.length]);
-  const title = pick(s,['自訂稱號','稱號','title'], TITLES[seed % TITLES.length]);
+  const title = cardTitle(s);
   const cls = pick(s,['系級','班級','class']);
   const msg = pick(s,['導師的話','message'], '很高興成為你的導師！有任何事都歡迎來找我聊聊。');
   const kws = pick(s,['關鍵字','keywords']).split(/[,，、\/]/).map(x=>x.trim()).filter(Boolean).slice(0,4);
@@ -584,16 +598,26 @@ $('#replyBtn').onclick = () => { showTab('feedback'); $('#fbMsg').focus(); };
 function resetCard(){ $('#stage').classList.remove('show'); $('#lookupBox').style.display=''; $('#flip').classList.remove('flipped'); }
 $('#drawBtn').onclick = async () => {
   if(!current) return;
-  const btn=$('#drawBtn'); btn.disabled=true; btn.textContent='🎰 轉轉轉…';
+  const btn=$('#drawBtn'), err=$('#profileErr'); err.textContent='';
+  btn.disabled=true; btn.textContent='🎰 轉轉轉…';
   const m=$('#machine'); m.classList.remove('go'); void m.offsetWidth; m.classList.add('go');
   try{
+    // 稱號有改過 → 先存進試算表，再出卡（卡片和輸入框一定一致）
+    const t = $('#myTitle').value.trim();
+    if (t && t !== cardTitle(current)){
+      const res = await api({action:'profile', id:pick(current,['學號']), name:pick(current,['姓名']), title:t});
+      if(!res.ok) throw new Error(res.error||'稱號儲存失敗');
+      current = res.student;
+      try{ sessionStorage.setItem(SKEY, JSON.stringify(current)); }catch(e){}
+    }
     const [cv] = await Promise.all([drawCard(current), sleep(1100)]);
     currentCanvas = cv;
     $('#cardImg').src = cv.toDataURL('image/png');
     $('#lookupBox').style.display='none';
     $('#stage').classList.add('show'); $('#flip').classList.remove('flipped');
     setTimeout(()=>{ $('#flip').classList.add('flipped'); confetti(); }, 700);
-  } finally { btn.disabled=false; btn.textContent='🎰 轉扭蛋！'; m.classList.remove('go'); }
+  }catch(ex){ err.textContent = ex.message==='Failed to fetch' ? '連線失敗，請稍後再試' : ex.message; }
+  finally{ btn.disabled=false; btn.textContent='🎰 轉扭蛋！'; m.classList.remove('go'); syncTitle(); }
 };
 $('#flip').onclick = () => $('#flip').classList.toggle('flipped');
 $('#dlBtn').onclick = () => {
@@ -607,35 +631,31 @@ $('#toFbBtn').onclick = () => showTab('feedback');
 /* ---------- card studio：學生自訂稱號 ---------- */
 let T_ADJ = ['深夜','早起','無敵','溫柔','爆炸','閃亮','神秘','佛系','熱血','安靜的','停不下來的','偷偷努力的','超級','行走的','宇宙級'];
 let T_NOUN = ['靈感製造機','能量站','冒險家','小太陽','發電機','點子王','探險隊長','觀察家','計畫通','暖暖包','好奇寶寶','團隊黏著劑','追夢人','行動派','解謎高手'];
+// 卡片上實際顯示的稱號：學生自訂 → 導師填的 → 依學號自動配
+function cardTitle(s){
+  const id = pick(s,['學號','id']), name = pick(s,['姓名','name']);
+  return pick(s,['自訂稱號','稱號','title'], TITLES[hash(id + name) % TITLES.length]);
+}
+// 按鈕下方即時顯示「卡片會用的稱號」
+function syncTitle(){
+  if(!current) return;
+  $('#nowTitle').textContent = $('#myTitle').value.trim() || cardTitle(current);
+}
+$('#myTitle').addEventListener('input', syncTitle);
 const randTitle = () => T_ADJ[Math.random()*T_ADJ.length|0] + T_NOUN[Math.random()*T_NOUN.length|0];
 function renderIdeas(){
   $('#titleIdeas').innerHTML = Array.from({length:4}, randTitle)
     .map(t => `<button type="button" class="chip idea">${t}</button>`).join('');
 }
-$('#titleIdeas').onclick = e => { if (e.target.matches('.idea')) $('#myTitle').value = e.target.textContent; };
+$('#titleIdeas').onclick = e => { if (e.target.matches('.idea')){ $('#myTitle').value = e.target.textContent; syncTitle(); } };
 $('#diceBtn').onclick = () => {
   const d=$('#diceBtn'); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
-  $('#myTitle').value = randTitle(); renderIdeas();
+  $('#myTitle').value = randTitle(); renderIdeas(); syncTitle();
 };
 function fillStudio(s){
-  $('#myTitle').value = pick(s,['自訂稱號','稱號']);
-  $('#profileErr').textContent = ''; renderIdeas();
+  $('#myTitle').value = cardTitle(s);
+  $('#profileErr').textContent = ''; renderIdeas(); syncTitle();
 }
-$('#saveProfileBtn').onclick = async () => {
-  const err=$('#profileErr'), btn=$('#saveProfileBtn'); err.textContent='';
-  const title=$('#myTitle').value.trim();
-  if (!title){ err.textContent='先取個稱號吧，或按 🎲 讓骰子幫你決定 😊'; return; }
-  btn.disabled=true; btn.textContent='💾 儲存中…';
-  try{
-    const res = await api({action:'profile', id:pick(current,['學號']), name:pick(current,['姓名']), title});
-    if(!res.ok) throw new Error(res.error||'儲存失敗');
-    try{ sessionStorage.setItem(SKEY, JSON.stringify(res.student)); }catch(e){}
-    enterApp(res.student);
-    $('#studio').open = false;
-    resetCard(); $('#drawBtn').click();
-  }catch(ex){ err.textContent = ex.message==='Failed to fetch' ? '連線失敗，請稍後再試' : ex.message; }
-  finally{ btn.disabled=false; btn.textContent='💾 儲存並更新卡片'; }
-};
 
 /* ---------- feedback ---------- */
 const MOODS=[['😄','超讚'],['🙂','不錯'],['😐','普通'],['😟','有點煩'],['😢','很低落']];
@@ -675,7 +695,7 @@ const titlesReady = (async () => {
     if (res.adj && res.adj.length) T_ADJ = res.adj;
     if (res.noun && res.noun.length) T_NOUN = res.noun;
     if (res.titles && res.titles.length) TITLES = res.titles;
-    if (current) renderIdeas();
+    if (current){ renderIdeas(); if (!pick(current,['自訂稱號','稱號'])) $('#myTitle').value = cardTitle(current); syncTitle(); }
   }catch(e){ /* 讀不到就用網頁內建的備用詞庫 */ }
 })();
 
