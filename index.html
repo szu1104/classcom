@@ -601,9 +601,10 @@ $('#drawBtn').onclick = async () => {
   btn.disabled=true; btn.textContent='🎰 轉轉轉…';
   const m=$('#machine'); m.classList.remove('go'); void m.offsetWidth; m.classList.add('go');
   try{
-    // 稱號有改過 → 先存進試算表，再出卡（卡片和輸入框一定一致）
-    const t = $('#myTitle').value.trim();
-    if (t && t !== cardTitle(current)){
+    // 卡片稱號還沒寫進「自訂稱號」欄（或改過了）→ 先存進試算表，再出卡
+    // 學生沒改、用系統配的稱號也會寫入，方便導師在試算表一眼看到每個人的稱號
+    const t = $('#myTitle').value.trim() || cardTitle(current);
+    if (t !== pick(current,['自訂稱號'])){
       const res = await api({action:'profile', id:pick(current,['學號']), name:pick(current,['姓名']), title:t});
       if(!res.ok) throw new Error(res.error||'稱號儲存失敗');
       current = res.student;
